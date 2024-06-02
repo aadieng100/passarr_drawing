@@ -5,7 +5,6 @@ fn random_color() -> Color {
     let mut rng = rand::thread_rng();
     Color::rgb(rng.gen_range(0..255), rng.gen_range(0..255), rng.gen_range(0..255))
 }
-// --------------------------------------------------------------------------------- Start for eibounda ----------------------------------------------------------------
 
 pub trait Displayable {
     fn display(&mut self, x: i32, y: i32, color: Color);
@@ -16,14 +15,12 @@ pub trait Drawable {
 }
 
 pub struct Point {
-    //TODO : implementation of point structure
     x: i32,
     y: i32,
     
 }
 
 impl Point {
-    //TODO : implementation the needed methods for point
     pub fn new(x: i32, y: i32) -> Self {
         Self { x, y }
     }
@@ -87,31 +84,60 @@ pub struct Rectangle {
     top_left: Point,
     bottom_right: Point,
 }
+
 impl Rectangle {
-    pub fn new(top_left: &Point, bottom_right: &Point) -> Self {
+    pub fn random(width: i32, height: i32) -> Self {
         Rectangle {
-            top_left: Point::new(top_left.x, top_left.y),
-            bottom_right: Point::new(bottom_right.x, bottom_right.y),
+            top_left: Point::random(width, height),
+            bottom_right: Point::random(width, height),
+        }
+    }
+
+    fn draw_line(&self, image: &mut dyn Displayable, start: &Point, end: &Point, line_color: Color) {
+        let dx = (end.x - start.x).abs();
+        let dy = -(end.y - start.y).abs();
+        let sx = if start.x < end.x { 1 } else { -1 };
+        let sy = if start.y < end.y { 1 } else { -1 };
+        let mut err = dx + dy;
+    
+        let mut x = start.x;
+        let mut y = start.y;
+    
+        loop {
+            image.display(x, y, line_color.clone());
+            
+            if x == end.x && y == end.y { break; }
+            
+            let e2 = 2 * err;
+            if e2 >= dy {
+                err += dy;
+                x += sx;
+            }
+            if e2 <= dx {
+                err += dx;
+                y += sy;
+            }
         }
     }
 }
+
 impl Drawable for Rectangle {
     fn draw(&self, image: &mut dyn Displayable) {
+        let line_color = random_color();
+
         let bottom_left = Point::new(self.top_left.x, self.bottom_right.y);
         let top_right = Point::new(self.bottom_right.x, self.top_left.y);
-        Line::new(&self.top_left, &top_right).draw(image);
-        Line::new(&top_right, &self.bottom_right).draw(image);
-        Line::new(&self.bottom_right, &bottom_left).draw(image);
-        Line::new(&bottom_left, &self.top_left).draw(image);
+
+        // Draw the four sides of the rectangle
+        self.draw_line(image, &self.top_left, &top_right, line_color.clone());          // Top side
+        self.draw_line(image, &top_right, &self.bottom_right, line_color.clone());      // Right side
+        self.draw_line(image, &self.bottom_right, &bottom_left, line_color.clone());    // Bottom side
+        self.draw_line(image, &bottom_left, &self.top_left, line_color.clone());        // Left side
     }
 }
 
-// --------------------------------------------------------------------------------- end for abdouladieng ----------------------------------------------------------------
-
-// --------------------------------------------------------------------------------- Start for passar --------------------------------------------------------------------
 
 pub struct Triangle {
-    //TODO : create the structure of triangle
     pub point1: Point,
     pub point2: Point,
     pub point3: Point,
@@ -193,7 +219,3 @@ impl Drawable for Circle {
         }
     }
 }
-
-// --------------------------------------------------------------------------------- end for passar ----------------------------------------------------------------
-
-//Deadline tomorrow sunday at 12 o'clock <-- No excuses --> 
